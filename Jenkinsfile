@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKER_IMAGE = "dockerhub-username/jenkins-docker-demo"
+        DOCKER_IMAGE = "karthici071/proj3"
         IMAGE_TAG = "build-${BUILD_NUMBER}"
     }
 
@@ -10,29 +10,29 @@ pipeline {
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/your-username/jenkins-docker-demo.git'
+                    url: 'https://github.com/vijaycp12/Maven_project'
             }
         }
 
         stage('Application Build') {
             steps {
                 echo 'Building Java application...'
-                sh 'mvn clean package'
+                bat 'mvn clean package'
             }
         }
 
         stage('Docker Image Build') {
             steps {
                 echo 'Building Docker image...'
-                sh 'docker build -t $DOCKER_IMAGE:$IMAGE_TAG .'
+                bat 'docker build -t vijaycp12/jenkins-docker:build-%BUILD_NUMBER% .'
             }
         }
 
         stage('Docker Image Tagging') {
             steps {
-                sh '''
-                    docker tag $DOCKER_IMAGE:$IMAGE_TAG \
-                        $DOCKER_IMAGE:latest
+                bat '''
+                    docker tag %DOCKER_IMAGE%:%IMAGE_TAG% ^
+                        %DOCKER_IMAGE%:latest
                 '''
             }
         }
@@ -46,11 +46,10 @@ pipeline {
                         passwordVariable: 'DOCKER_PASSWORD'
                     )
                 ]) {
-                    sh '''
-                        echo "$DOCKER_PASSWORD" |
-                            docker login -u "$DOCKER_USERNAME" --password-stdin
-                        docker push $DOCKER_IMAGE:$IMAGE_TAG
-                        docker push $DOCKER_IMAGE:latest
+                    bat '''
+                        echo %DOCKER_PASSWORD%| docker login -u %DOCKER_USERNAME% --password-stdin
+                        docker push %DOCKER_IMAGE%:%IMAGE_TAG%
+                        docker push %DOCKER_IMAGE%:latest
                         docker logout
                     '''
                 }
