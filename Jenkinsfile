@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -52,6 +51,11 @@ pipeline {
                     )
                 ]) {
                     bat '''
+                        @echo off
+                        docker login -u %DOCKER_USERNAME% --password-stdin < nul
+                    '''
+                    bat '''
+                        @echo off
                         echo %DOCKER_PASSWORD% | docker login -u %DOCKER_USERNAME% --password-stdin
                         if errorlevel 1 exit /b 1
 
