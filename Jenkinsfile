@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -7,8 +8,10 @@ pipeline {
     }
 
     stages {
+
         stage('Checkout') {
             steps {
+                echo 'Checking out source code...'
                 git branch: 'main',
                     url: 'https://github.com/vvce24cseaiml0163-coder/devopstest.git'
             }
@@ -24,21 +27,23 @@ pipeline {
         stage('Docker Image Build') {
             steps {
                 echo 'Building Docker image...'
-                bat 'docker build -t vijaycp12/jenkins-docker:build-%BUILD_NUMBER% .'
+                bat 'docker build -t %DOCKER_IMAGE%:%IMAGE_TAG% .'
             }
         }
 
         stage('Docker Image Tagging') {
             steps {
+                echo 'Tagging Docker image...'
                 bat '''
-                    docker tag %DOCKER_IMAGE%:%IMAGE_TAG% ^
-                        %DOCKER_IMAGE%:latest
+                    docker tag %DOCKER_IMAGE%:%IMAGE_TAG% %DOCKER_IMAGE%:latest
                 '''
             }
         }
 
         stage('Push to Docker Hub') {
             steps {
+                echo 'Pushing Docker image to Docker Hub...'
+
                 withCredentials([
                     usernamePassword(
                         credentialsId: 'dockerhub-creds',
@@ -47,9 +52,15 @@ pipeline {
                     )
                 ]) {
                     bat '''
-                        echo %DOCKER_PASSWORD%| docker login -u %DOCKER_USERNAME% --password-stdin
+                        echo %DOCKER_PASSWORD% | docker login -u %DOCKER_USERNAME% --password-stdin
+                        if errorlevel 1 exit /b 1
+
                         docker push %DOCKER_IMAGE%:%IMAGE_TAG%
+                        if errorlevel 1 exit /b 1
+
                         docker push %DOCKER_IMAGE%:latest
+                        if errorlevel 1 exit /b 1
+
                         docker logout
                     '''
                 }
@@ -61,6 +72,7 @@ pipeline {
         success {
             echo 'Docker image successfully pushed to Docker Hub!'
         }
+
         failure {
             echo 'Pipeline failed. Check the Jenkins console output.'
         }
