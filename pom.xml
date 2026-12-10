@@ -13,7 +13,7 @@
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <!-- Must match the project key in SonarQube -->
+        <!-- SonarQube project key -->
         <sonar.projectKey>sonar-maven-jerkins</sonar.projectKey>
     </properties>
 
@@ -28,7 +28,12 @@
     </dependencies>
 
     <build>
+
+        <!-- Generate target/app.jar -->
+        <finalName>app</finalName>
+
         <plugins>
+
             <!-- SonarQube Maven Scanner -->
             <plugin>
                 <groupId>org.sonarsource.scanner.maven</groupId>
@@ -43,7 +48,7 @@
                 <version>3.2.5</version>
             </plugin>
 
-            <!-- Package the app into an executable JAR -->
+            <!-- Package executable JAR -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
@@ -56,6 +61,8 @@
                     </archive>
                 </configuration>
             </plugin>
+
         </plugins>
     </build>
+
 </project>
