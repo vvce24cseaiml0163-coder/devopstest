@@ -10,7 +10,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/vijaycp12/Maven_project'
+                    url: 'https://github.com/vvce24cseaiml0163-coder/devopstest.git'
             }
         }
 
