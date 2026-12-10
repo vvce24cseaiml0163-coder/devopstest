@@ -52,18 +52,39 @@ pipeline {
                 ]) {
                     bat '''
                         @echo off
-                        docker login -u %DOCKER_USERNAME% --password-stdin < nul
-                    '''
-                    bat '''
-                        @echo off
+
+                        if "%DOCKER_USERNAME%"=="" (
+                            echo ERROR: Docker username is empty!
+                            exit /b 1
+                        )
+
+                        if "%DOCKER_PASSWORD%"=="" (
+                            echo ERROR: Docker password is empty!
+                            exit /b 1
+                        )
+
+                        echo Logging into Docker Hub...
+
                         echo %DOCKER_PASSWORD% | docker login -u %DOCKER_USERNAME% --password-stdin
-                        if errorlevel 1 exit /b 1
+
+                        if errorlevel 1 (
+                            echo Docker login failed!
+                            exit /b 1
+                        )
+
+                        echo Pushing versioned image...
 
                         docker push %DOCKER_IMAGE%:%IMAGE_TAG%
+
                         if errorlevel 1 exit /b 1
 
+                        echo Pushing latest image...
+
                         docker push %DOCKER_IMAGE%:latest
+
                         if errorlevel 1 exit /b 1
+
+                        echo Docker images pushed successfully!
 
                         docker logout
                     '''
@@ -74,11 +95,15 @@ pipeline {
 
     post {
         success {
-            echo 'Docker image successfully pushed to Docker Hub!'
+            echo 'SUCCESS: Docker image pushed to Docker Hub!'
         }
 
         failure {
-            echo 'Pipeline failed. Check the Jenkins console output.'
+            echo 'FAILURE: Pipeline failed. Check Jenkins console output.'
+        }
+
+        always {
+            echo 'Jenkins pipeline execution completed.'
         }
     }
 }
